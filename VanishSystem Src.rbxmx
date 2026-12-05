@@ -2,11 +2,11 @@
 	<Meta name="ExplicitAutoJoints">true</Meta>
 	<External>null</External>
 	<External>nil</External>
-	<Item class="Script" referent="RBXA3B32068593A4AE6A682CD9FB84A2469">
+	<Item class="Script" referent="RBX5C01FF140E6B4543B2D94030CF1CF7B7">
 		<Properties>
-			<ProtectedString name="Source"><![CDATA[local ModulesMn = script:WaitForChild("VanishingM")
+			<ProtectedString name="Source"><![CDATA[local ModulesMn = script:WaitForChild("LocalSide"):WaitForChild("VanishingM")
 local VanishingM = require(ModulesMn)
-local remotes = script.Vanish:Clone() ; remotes.Parent = game:GetService("ReplicatedStorage")
+local remotes = ModulesMn:WaitForChild("Vanish"):Clone() ; remotes.Parent = game:GetService("ReplicatedStorage")
 
 --in
 VanishingM.Init(remotes)
@@ -14,18 +14,120 @@ require(script.LocalSide)()]]></ProtectedString>
 			<bool name="Disabled">false</bool>
 			<Content name="LinkedSource"><null></null></Content>
 			<token name="RunContext">0</token>
-			<string name="ScriptGuid">{D3269D97-99C9-4B6B-A974-BEA5876FE3CC}</string>
+			<string name="ScriptGuid">{B619BC6F-4839-4B9D-BB10-8E7482E2F7EB}</string>
 			<BinaryString name="AttributesSerialize"></BinaryString>
 			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 			<bool name="DefinesCapabilities">false</bool>
 			<string name="Name">Vanish</string>
+			<BinaryString name="SerializedOverrides"></BinaryString>
 			<int64 name="SourceAssetId">-1</int64>
 			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 		</Properties>
-		<Item class="ModuleScript" referent="RBX6E5E02325D2E47D1A32D584DD162F392">
+		<Item class="ModuleScript" referent="RBXA327FFBA54924C44BB017A5E45E66C21">
 			<Properties>
 				<Content name="LinkedSource"><null></null></Content>
-				<ProtectedString name="Source"><![CDATA[local VanishingM = {}
+				<ProtectedString name="Source"><![CDATA[return function(...)
+game:GetService("Players").PlayerAdded:Connect(function(player)
+	for i, v in pairs(game.Players:GetPlayers()) do
+		if not v:WaitForChild("PlayerGui"):FindFirstChild("VanishLocal") then
+			local temp = script.VanishLocal:Clone()
+			temp.Parent = v.PlayerGui
+			end
+		end
+	end)
+end]]></ProtectedString>
+				<string name="ScriptGuid">{65BB1BFE-F94F-4376-903A-D2F2B21BCD38}</string>
+				<BinaryString name="AttributesSerialize"></BinaryString>
+				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+				<bool name="DefinesCapabilities">false</bool>
+				<string name="Name">LocalSide</string>
+				<BinaryString name="SerializedOverrides"></BinaryString>
+				<int64 name="SourceAssetId">-1</int64>
+				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+			</Properties>
+			<Item class="ScreenGui" referent="RBX37D93C495BA543F49DB37072DC5E839B">
+				<Properties>
+					<bool name="ClipToDeviceSafeArea">true</bool>
+					<int name="DisplayOrder">0</int>
+					<token name="SafeAreaCompatibility">1</token>
+					<token name="ScreenInsets">2</token>
+					<bool name="Enabled">true</bool>
+					<token name="InputSinkEnabled">0</token>
+					<bool name="ResetOnSpawn">false</bool>
+					<token name="ZIndexBehavior">1</token>
+					<bool name="AutoLocalize">true</bool>
+					<Ref name="RootLocalizationTable">null</Ref>
+					<token name="SelectionBehaviorDown">0</token>
+					<token name="SelectionBehaviorLeft">0</token>
+					<token name="SelectionBehaviorRight">0</token>
+					<token name="SelectionBehaviorUp">0</token>
+					<bool name="SelectionGroup">false</bool>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<string name="Name">VanishLocal</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+				</Properties>
+				<Item class="LocalScript" referent="RBX8F44393A02DD425792E6131A119A33C8">
+					<Properties>
+						<ProtectedString name="Source"><![CDATA[local VanishedPlrs = {}
+local Vanish = game:GetService("ReplicatedStorage"):WaitForChild("Vanish")
+local SendToVanish = Vanish.SendToVanish
+local SendToVanishFF = Vanish.SendToVanishFF
+local GiveTheVanish = Vanish.GiveTheVanish
+local GiveTheVanishFF = Vanish.GiveTheVanishFF
+
+
+GiveTheVanish.OnClientEvent:Connect(function(plrname)
+	local localplr = game:GetService("Players").LocalPlayer
+	if plrname.Name == localplr.Name then
+		--warn("VAN! we dont destroyed yourself")
+		return
+	end
+	if not VanishedPlrs[plrname] then
+		VanishedPlrs[plrname] = {
+			OrigParent = plrname.Parent,
+			PlayerInstance = plrname
+		}
+	end
+	plrname.Parent = nil
+	--warn("VAN! Player " .. plrname.Name .. " destroyed")
+end)
+GiveTheVanishFF.OnClientEvent:Connect(function(plrname)
+	local localplr = game:GetService("Players").LocalPlayer
+	if localplr.Name == plrname.Name then
+		--warn("VAN! dont creating yourself")
+		return
+	end
+	if VanishedPlrs[plrname] then
+		local playerData = VanishedPlrs[plrname]
+		if playerData.OrigParent then
+			plrname.Parent = playerData.OrigParent
+			--warn("VAN! plr " .. plrname.Name .. " created")
+		end
+		VanishedPlrs[plrname] = nil
+	end
+end)	]]></ProtectedString>
+						<bool name="Disabled">false</bool>
+						<Content name="LinkedSource"><null></null></Content>
+						<token name="RunContext">0</token>
+						<string name="ScriptGuid">{0B865567-FED9-4A6A-A953-1277FCC307C7}</string>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<string name="Name">VanishLocal</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					</Properties>
+				</Item>
+			</Item>
+			<Item class="ModuleScript" referent="RBX14BAE0585EF442E8811448307DD2F00E">
+				<Properties>
+					<Content name="LinkedSource"><null></null></Content>
+					<ProtectedString name="Source"><![CDATA[local VanishingM = {}
 local VanedPlrs = {}
 local Players = game:GetService("Players")
 local function GetVanishRemotes(remotes)
@@ -87,38 +189,208 @@ function VanishingM.GetVanedPlrs()
 end
 
 return VanishingM]]></ProtectedString>
-				<string name="ScriptGuid">{8B05C541-DA4E-4E13-AD22-73FE581A5A72}</string>
-				<BinaryString name="AttributesSerialize"></BinaryString>
-				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-				<bool name="DefinesCapabilities">false</bool>
-				<string name="Name">VanishingM</string>
-				<int64 name="SourceAssetId">-1</int64>
-				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-			</Properties>
+					<string name="ScriptGuid">{E7ED0B48-6FBC-434F-9816-E79B57346F9C}</string>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<string name="Name">VanishingM</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+				</Properties>
+				<Item class="Folder" referent="RBX0F12269E5A3B4407AB0DB9910DF1F30C">
+					<Properties>
+						<Content name="ExplorerIconContent">
+							<null></null>
+						</Content>
+						<Color3 name="IconTint">
+							<R>0</R>
+							<G>0</G>
+							<B>0</B>
+						</Color3>
+						<BinaryString name="AttributesSerialize"></BinaryString>
+						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+						<bool name="DefinesCapabilities">false</bool>
+						<string name="Name">Vanish</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
+						<int64 name="SourceAssetId">-1</int64>
+						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+					</Properties>
+					<Item class="RemoteEvent" referent="RBX8AD5C0438898466294BFFA6CF0C463D0">
+						<Properties>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<string name="Name">GiveTheVanishFF</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						</Properties>
+					</Item>
+					<Item class="RemoteEvent" referent="RBXE98AD483A3FC4FBAB7021CB61F24E50A">
+						<Properties>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<string name="Name">SendToVanishFF</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						</Properties>
+					</Item>
+					<Item class="RemoteEvent" referent="RBX4CC2C6E533944838A690A3211B642B54">
+						<Properties>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<string name="Name">GiveTheVanish</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						</Properties>
+					</Item>
+					<Item class="RemoteEvent" referent="RBXD14DC7C53A684A09B94BDE0EFE7A3DBA">
+						<Properties>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<string name="Name">SendToVanish</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						</Properties>
+					</Item>
+					<Item class="Folder" referent="RBXB5836298FD1243FFAB2A40747F2321B0">
+						<Properties>
+							<Content name="ExplorerIconContent">
+								<null></null>
+							</Content>
+							<Color3 name="IconTint">
+								<R>0</R>
+								<G>0</G>
+								<B>0</B>
+							</Color3>
+							<BinaryString name="AttributesSerialize"></BinaryString>
+							<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+							<bool name="DefinesCapabilities">false</bool>
+							<string name="Name">VanishTemp</string>
+							<BinaryString name="SerializedOverrides"></BinaryString>
+							<int64 name="SourceAssetId">-1</int64>
+							<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+						</Properties>
+					</Item>
+				</Item>
+			</Item>
 		</Item>
-		<Item class="LocalScript" referent="RBXC1824B5C6C814F43BFC03AB21797B1FF">
+	</Item>
+	<Item class="ScreenGui" referent="RBX74C4952C65ED42FAAFACACD580D84020">
+		<Properties>
+			<bool name="ClipToDeviceSafeArea">true</bool>
+			<int name="DisplayOrder">0</int>
+			<token name="SafeAreaCompatibility">1</token>
+			<token name="ScreenInsets">1</token>
+			<bool name="Enabled">true</bool>
+			<token name="InputSinkEnabled">0</token>
+			<bool name="ResetOnSpawn">false</bool>
+			<token name="ZIndexBehavior">1</token>
+			<bool name="AutoLocalize">true</bool>
+			<Ref name="RootLocalizationTable">null</Ref>
+			<token name="SelectionBehaviorDown">0</token>
+			<token name="SelectionBehaviorLeft">0</token>
+			<token name="SelectionBehaviorRight">0</token>
+			<token name="SelectionBehaviorUp">0</token>
+			<bool name="SelectionGroup">false</bool>
+			<BinaryString name="AttributesSerialize"></BinaryString>
+			<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+			<bool name="DefinesCapabilities">false</bool>
+			<string name="Name">vanis</string>
+			<BinaryString name="SerializedOverrides"></BinaryString>
+			<int64 name="SourceAssetId">-1</int64>
+			<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+		</Properties>
+		<Item class="CanvasGroup" referent="RBX7830D18087604A4EAB626D96696059AC">
 			<Properties>
-				<ProtectedString name="Source"><![CDATA[local plrname = game:GetService("Players").LocalPlayer.Name
-local remotes = game:GetService("ReplicatedStorage"):WaitForChild("Vanish")
-local GiveTheVanish = remotes:WaitForChild("GiveTheVanish")
-local GiveTheVanishFF = remotes:WaitForChild("GiveTheVanishFF")
-local SendToVanish = remotes:WaitForChild("SendToVanish")
-local SendToVanishFF = remotes:WaitForChild("SendToVanishFF")
-
-SendToVanish:FireServer(plrname, "lol") -- Turn On vanish for u
-SendToVanishFF.FireServer(plrname, "lol") -- Turn Off vanish for u]]></ProtectedString>
-				<bool name="Disabled">true</bool>
-				<Content name="LinkedSource"><null></null></Content>
-				<token name="RunContext">0</token>
-				<string name="ScriptGuid">{5B3B4A79-0291-41AA-9498-2B242C2112FE}</string>
+				<Color3 name="GroupColor3">
+					<R>1</R>
+					<G>1</G>
+					<B>1</B>
+				</Color3>
+				<float name="GroupTransparency">0</float>
+				<bool name="Active">false</bool>
+				<Vector2 name="AnchorPoint">
+					<X>0</X>
+					<Y>0</Y>
+				</Vector2>
+				<token name="AutomaticSize">0</token>
+				<Color3 name="BackgroundColor3">
+					<R>1</R>
+					<G>1</G>
+					<B>1</B>
+				</Color3>
+				<float name="BackgroundTransparency">0.99000001</float>
+				<Color3 name="BorderColor3">
+					<R>0</R>
+					<G>0</G>
+					<B>0</B>
+				</Color3>
+				<token name="BorderMode">0</token>
+				<int name="BorderSizePixel">0</int>
+				<bool name="ClipsDescendants">true</bool>
+				<bool name="Draggable">false</bool>
+				<bool name="Interactable">true</bool>
+				<int name="LayoutOrder">0</int>
+				<Ref name="NextSelectionDown">null</Ref>
+				<Ref name="NextSelectionLeft">null</Ref>
+				<Ref name="NextSelectionRight">null</Ref>
+				<Ref name="NextSelectionUp">null</Ref>
+				<UDim2 name="Position">
+					<XS>0.0562933385</XS>
+					<XO>0</XO>
+					<YS>0.179953963</YS>
+					<YO>0</YO>
+				</UDim2>
+				<float name="Rotation">0</float>
+				<bool name="Selectable">false</bool>
+				<Ref name="SelectionImageObject">null</Ref>
+				<int name="SelectionOrder">0</int>
+				<token name="Sink">0</token>
+				<UDim2 name="Size">
+					<XS>0.225515813</XS>
+					<XO>0</XO>
+					<YS>0.277817786</YS>
+					<YO>0</YO>
+				</UDim2>
+				<token name="SizeConstraint">0</token>
+				<bool name="Visible">true</bool>
+				<int name="ZIndex">5</int>
+				<bool name="AutoLocalize">true</bool>
+				<Ref name="RootLocalizationTable">null</Ref>
+				<token name="SelectionBehaviorDown">0</token>
+				<token name="SelectionBehaviorLeft">0</token>
+				<token name="SelectionBehaviorRight">0</token>
+				<token name="SelectionBehaviorUp">0</token>
+				<bool name="SelectionGroup">false</bool>
 				<BinaryString name="AttributesSerialize"></BinaryString>
 				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 				<bool name="DefinesCapabilities">false</bool>
-				<string name="Name">!! Methods to turn on vanish</string>
+				<string name="Name">Vanish</string>
+				<BinaryString name="SerializedOverrides"></BinaryString>
 				<int64 name="SourceAssetId">-1</int64>
 				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 			</Properties>
-			<Item class="TextButton" referent="RBX51E8747684A0496783A4470CEEF6E8D7">
+			<Item class="BoolValue" referent="RBXECB719965DA8490885F83391153279A6">
+				<Properties>
+					<bool name="Value">false</bool>
+					<BinaryString name="AttributesSerialize"></BinaryString>
+					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
+					<bool name="DefinesCapabilities">false</bool>
+					<string name="Name">Enabled</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
+					<int64 name="SourceAssetId">-1</int64>
+					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
+				</Properties>
+			</Item>
+			<Item class="TextButton" referent="RBXFDFC979678E5431EB6BDA9D96647BDC1">
 				<Properties>
 					<Font name="FontFace">
 						<Family><url>rbxassetid://12187365364</url></Family>
@@ -178,7 +450,6 @@ SendToVanishFF.FireServer(plrname, "lol") -- Turn Off vanish for u]]></Protected
 					<int name="BorderSizePixel">0</int>
 					<bool name="ClipsDescendants">false</bool>
 					<bool name="Draggable">false</bool>
-					<token name="InputSink">0</token>
 					<bool name="Interactable">true</bool>
 					<int name="LayoutOrder">0</int>
 					<Ref name="NextSelectionDown">null</Ref>
@@ -195,6 +466,7 @@ SendToVanishFF.FireServer(plrname, "lol") -- Turn Off vanish for u]]></Protected
 					<bool name="Selectable">true</bool>
 					<Ref name="SelectionImageObject">null</Ref>
 					<int name="SelectionOrder">0</int>
+					<token name="Sink">1</token>
 					<UDim2 name="Size">
 						<XS>0.748054862</XS>
 						<XO>0</XO>
@@ -215,213 +487,36 @@ SendToVanishFF.FireServer(plrname, "lol") -- Turn Off vanish for u]]></Protected
 					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 					<bool name="DefinesCapabilities">false</bool>
 					<string name="Name">ButtonTHAT</string>
+					<BinaryString name="SerializedOverrides"></BinaryString>
 					<int64 name="SourceAssetId">-1</int64>
 					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 				</Properties>
-				<Item class="LocalScript" referent="RBXF2566FA0B39D42E1B0E8AA80DC5D91D5">
+				<Item class="LocalScript" referent="RBX3B272CD87A8A4E2EAAABEF40214B3253">
 					<Properties>
-						<ProtectedString name="Source"><![CDATA[local check = script.Parent.Enabled.Value
-script.Parent.MouseButton1Click:Connect(function()
-	local currentCheck = script.Parent.Enabled.Value
-	if currentCheck == false then
-		script.Parent.Text = "Vanish: Enabled"
-		script.Parent.TextColor3 = Color3.fromRGB(67, 255, 95)
-		local event = game:GetService("ReplicatedStorage"):WaitForChild("Vanish"):WaitForChild("SendToVanish")
-		local plr = game:GetService("Players").LocalPlayer
-		local plrname = game:GetService("Players").LocalPlayer.Name
-		event:FireServer(plrname, "lol")
-		script.Parent.Enabled.Value = true
-	elseif currentCheck == true then
-		script.Parent.Text = "Vanish: Disabled"
-		script.Parent.TextColor3 = Color3.fromRGB(255, 40, 12)
-		local event = game:GetService("ReplicatedStorage"):WaitForChild("Vanish"):WaitForChild("SendToVanishFF")
-		local plr = game:GetService("Players").LocalPlayer
-		local plrname = game:GetService("Players").LocalPlayer.Name
-		event:FireServer(plrname, "lol")
-		script.Parent.Enabled.Value = false
-	end
+						<ProtectedString name="Source"><![CDATA[local button = script.Parent
+local enabled = button.Parent.Enabled
+local vanish = game:GetService("ReplicatedStorage"):WaitForChild("Vanish")
+local player = game:GetService("Players").LocalPlayer
+button.MouseButton1Click:Connect(function()
+	local turnOn = not enabled.Value
+	button.Text = turnOn and "Vanish: Enabled" or "Vanish: Disabled"
+	button.TextColor3 = turnOn and Color3.fromRGB(67, 255, 95) or Color3.fromRGB(255, 40, 12)
+	vanish:WaitForChild(turnOn and "SendToVanish" or "SendToVanishFF"):FireServer(player.Name, "lol")
+	enabled.Value = turnOn
 end)]]></ProtectedString>
 						<bool name="Disabled">false</bool>
 						<Content name="LinkedSource"><null></null></Content>
 						<token name="RunContext">0</token>
-						<string name="ScriptGuid">{11E78927-D32B-4FF4-99EC-138A44180512}</string>
+						<string name="ScriptGuid">{FDFE6C7A-C461-4957-A46C-FA0D64A3BECE}</string>
 						<BinaryString name="AttributesSerialize"></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
 						<string name="Name">turn</string>
+						<BinaryString name="SerializedOverrides"></BinaryString>
 						<int64 name="SourceAssetId">-1</int64>
 						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
 					</Properties>
 				</Item>
-				<Item class="BoolValue" referent="RBXC7CE70BDA176408D9C12CD5685187BB1">
-					<Properties>
-						<bool name="Value">false</bool>
-						<BinaryString name="AttributesSerialize"></BinaryString>
-						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-						<bool name="DefinesCapabilities">false</bool>
-						<string name="Name">Enabled</string>
-						<int64 name="SourceAssetId">-1</int64>
-						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					</Properties>
-				</Item>
-			</Item>
-		</Item>
-		<Item class="ModuleScript" referent="RBX57B74C8429764F368DE8EC809DEFDD2E">
-			<Properties>
-				<Content name="LinkedSource"><null></null></Content>
-				<ProtectedString name="Source"><![CDATA[return function(...)
-game:GetService("Players").PlayerAdded:Connect(function(player)
-	for i, v in pairs(game.Players:GetPlayers()) do
-		if not v:WaitForChild("PlayerGui"):FindFirstChild("VanishLocal") then
-			local temp = script.VanishLocal:Clone()
-			temp.Parent = v.PlayerGui
-			end
-		end
-	end)
-end]]></ProtectedString>
-				<string name="ScriptGuid">{6A3B24C7-1E3B-4397-885D-E16085DF1388}</string>
-				<BinaryString name="AttributesSerialize"></BinaryString>
-				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-				<bool name="DefinesCapabilities">false</bool>
-				<string name="Name">LocalSide</string>
-				<int64 name="SourceAssetId">-1</int64>
-				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-			</Properties>
-			<Item class="ScreenGui" referent="RBX1D16618E1C0C45FDB64548AF72697422">
-				<Properties>
-					<bool name="ClipToDeviceSafeArea">true</bool>
-					<int name="DisplayOrder">0</int>
-					<token name="SafeAreaCompatibility">1</token>
-					<token name="ScreenInsets">2</token>
-					<bool name="Enabled">true</bool>
-					<bool name="ResetOnSpawn">false</bool>
-					<token name="ZIndexBehavior">1</token>
-					<bool name="AutoLocalize">true</bool>
-					<Ref name="RootLocalizationTable">null</Ref>
-					<token name="SelectionBehaviorDown">0</token>
-					<token name="SelectionBehaviorLeft">0</token>
-					<token name="SelectionBehaviorRight">0</token>
-					<token name="SelectionBehaviorUp">0</token>
-					<bool name="SelectionGroup">false</bool>
-					<BinaryString name="AttributesSerialize"></BinaryString>
-					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-					<bool name="DefinesCapabilities">false</bool>
-					<string name="Name">VanishLocal</string>
-					<int64 name="SourceAssetId">-1</int64>
-					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-				</Properties>
-				<Item class="LocalScript" referent="RBXDCAB4D74EC8F4D7A9AC1BE9E3ADD287E">
-					<Properties>
-						<ProtectedString name="Source"><![CDATA[local VanishedPlrs = {}
-local Vanish = game:GetService("ReplicatedStorage"):WaitForChild("Vanish")
-local SendToVanish = Vanish.SendToVanish
-local SendToVanishFF = Vanish.SendToVanishFF
-local GiveTheVanish = Vanish.GiveTheVanish
-local GiveTheVanishFF = Vanish.GiveTheVanishFF
-
-
-GiveTheVanish.OnClientEvent:Connect(function(plrname)
-	local localplr = game:GetService("Players").LocalPlayer
-	if plrname.Name == localplr.Name then
-		--warn("VAN! we dont destroyed yourself")
-		return
-	end
-	if not VanishedPlrs[plrname] then
-		VanishedPlrs[plrname] = {
-			OrigParent = plrname.Parent,
-			PlayerInstance = plrname
-		}
-	end
-	plrname.Parent = nil
-	--warn("VAN! Player " .. plrname.Name .. " destroyed")
-end)
-GiveTheVanishFF.OnClientEvent:Connect(function(plrname)
-	local localplr = game:GetService("Players").LocalPlayer
-	if localplr.Name == plrname.Name then
-		--warn("VAN! dont creating yourself")
-		return
-	end
-	if VanishedPlrs[plrname] then
-		local playerData = VanishedPlrs[plrname]
-		if playerData.OrigParent then
-			plrname.Parent = playerData.OrigParent
-			--warn("VAN! plr " .. plrname.Name .. " created")
-		end
-		VanishedPlrs[plrname] = nil
-	end
-end)	]]></ProtectedString>
-						<bool name="Disabled">false</bool>
-						<Content name="LinkedSource"><null></null></Content>
-						<token name="RunContext">0</token>
-						<string name="ScriptGuid">{2482DF9B-5A38-49AC-AD0B-B460A3CEDA3B}</string>
-						<BinaryString name="AttributesSerialize"></BinaryString>
-						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-						<bool name="DefinesCapabilities">false</bool>
-						<string name="Name">VanishLocal</string>
-						<int64 name="SourceAssetId">-1</int64>
-						<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-					</Properties>
-				</Item>
-			</Item>
-		</Item>
-		<Item class="Folder" referent="RBX42F20CE1EB7748EE87DF78C7E718FEF7">
-			<Properties>
-				<BinaryString name="AttributesSerialize"></BinaryString>
-				<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-				<bool name="DefinesCapabilities">false</bool>
-				<string name="Name">Vanish</string>
-				<int64 name="SourceAssetId">-1</int64>
-				<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-			</Properties>
-			<Item class="RemoteEvent" referent="RBX4420E2EE26D048C7B8375619FFCCFC16">
-				<Properties>
-					<BinaryString name="AttributesSerialize"></BinaryString>
-					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-					<bool name="DefinesCapabilities">false</bool>
-					<string name="Name">GiveTheVanishFF</string>
-					<int64 name="SourceAssetId">-1</int64>
-					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-				</Properties>
-			</Item>
-			<Item class="RemoteEvent" referent="RBXB40AA50505E048BFB1F5A4BB51E98F6D">
-				<Properties>
-					<BinaryString name="AttributesSerialize"></BinaryString>
-					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-					<bool name="DefinesCapabilities">false</bool>
-					<string name="Name">SendToVanishFF</string>
-					<int64 name="SourceAssetId">-1</int64>
-					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-				</Properties>
-			</Item>
-			<Item class="RemoteEvent" referent="RBXBB134EAFF53B49EBB991EDD717CD3144">
-				<Properties>
-					<BinaryString name="AttributesSerialize"></BinaryString>
-					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-					<bool name="DefinesCapabilities">false</bool>
-					<string name="Name">GiveTheVanish</string>
-					<int64 name="SourceAssetId">-1</int64>
-					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-				</Properties>
-			</Item>
-			<Item class="RemoteEvent" referent="RBX5EAA5C5C314D4DBDB006AA6B538E6331">
-				<Properties>
-					<BinaryString name="AttributesSerialize"></BinaryString>
-					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-					<bool name="DefinesCapabilities">false</bool>
-					<string name="Name">SendToVanish</string>
-					<int64 name="SourceAssetId">-1</int64>
-					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-				</Properties>
-			</Item>
-			<Item class="Folder" referent="RBXCA52A0C0B1D2456DA1DBE3C5D59670FC">
-				<Properties>
-					<BinaryString name="AttributesSerialize"></BinaryString>
-					<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
-					<bool name="DefinesCapabilities">false</bool>
-					<string name="Name">VanishTemp</string>
-					<int64 name="SourceAssetId">-1</int64>
-					<SharedString name="Tags">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
-				</Properties>
 			</Item>
 		</Item>
 	</Item>
